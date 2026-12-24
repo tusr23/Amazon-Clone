@@ -627,9 +627,8 @@ function filterCategory(cat, btn) {
   if (btn) {
     btn.classList.add('active');
   } else {
-    document.querySelectorAll('.subnav .tab-btn').forEach((b) => {
-      const onclickAttr = b.getAttribute('onclick') || '';
-      if (onclickAttr.includes(`'${cat}'`)) b.classList.add('active');
+    document.querySelectorAll('.subnav .tab-btn[data-cat]').forEach((b) => {
+      if (b.dataset.cat === cat) b.classList.add('active');
     });
   }
 
@@ -751,7 +750,10 @@ function applyFilters(query) {
   let filtered = [...products];
 
   if (currentCategory === 'deals') {
-    filtered = filtered.filter((p) => getProductSpec(p).oldPrice > p.price && p.price < 50);
+    filtered = filtered.filter((p) => {
+      const spec = getProductSpec(p);
+      return spec.oldPrice > p.price && Math.round(((spec.oldPrice - p.price) / spec.oldPrice) * 100) >= 25;
+    });
   } else if (currentCategory !== 'all') {
     filtered = filtered.filter((p) => p.category === currentCategory);
   }
@@ -796,7 +798,7 @@ function clearSearch() {
   const selector = $('search-category-select');
   if (selector) selector.value = 'all';
 
-  const firstTab = document.querySelectorAll('.subnav .tab-btn')[1];
+  const firstTab = $('tab-featured');
   filterCategory('all', firstTab);
 }
 

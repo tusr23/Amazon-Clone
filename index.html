@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Amazon.com: Online Shopping for Electronics, Apparel, Home, Books &amp; More</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23131921'/%3E%3Ctext x='50%25' y='52%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial,sans-serif' font-weight='bold' font-size='38' fill='%23ffffff'%3Ea%3C/text%3E%3Cpath d='M14 48 Q32 58 50 47' fill='none' stroke='%23ff9900' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -142,14 +143,14 @@
     <button class="tab-btn all-menu-btn" onclick="openSideMenu()" aria-label="Open All Menu">
       <i class="fa-solid fa-bars"></i> <b>All</b>
     </button>
-    <button class="tab-btn active" onclick="filterCategory('all', this)">Featured</button>
-    <button class="tab-btn deals-tab" onclick="filterCategory('deals', this)"><i class="fa-solid fa-bolt"></i> Today's Deals</button>
-    <button class="tab-btn" onclick="filterCategory('electronics', this)">Electronics</button>
-    <button class="tab-btn" onclick="filterCategory('fashion', this)">Fashion</button>
-    <button class="tab-btn" onclick="filterCategory('gaming', this)">Gaming</button>
-    <button class="tab-btn" onclick="filterCategory('home', this)">Home &amp; Kitchen</button>
-    <button class="tab-btn" onclick="filterCategory('books', this)">Books</button>
-    <button class="tab-btn" onclick="filterCategory('beauty', this)">Beauty &amp; Personal Care</button>
+    <button class="tab-btn active" id="tab-featured" data-cat="all" onclick="filterCategory('all', this)">Featured</button>
+    <button class="tab-btn deals-tab" data-cat="deals" onclick="filterCategory('deals', this)"><i class="fa-solid fa-bolt"></i> Today's Deals</button>
+    <button class="tab-btn" data-cat="electronics" onclick="filterCategory('electronics', this)">Electronics</button>
+    <button class="tab-btn" data-cat="fashion" onclick="filterCategory('fashion', this)">Fashion</button>
+    <button class="tab-btn" data-cat="gaming" onclick="filterCategory('gaming', this)">Gaming</button>
+    <button class="tab-btn" data-cat="home" onclick="filterCategory('home', this)">Home &amp; Kitchen</button>
+    <button class="tab-btn" data-cat="books" onclick="filterCategory('books', this)">Books</button>
+    <button class="tab-btn" data-cat="beauty" onclick="filterCategory('beauty', this)">Beauty &amp; Personal Care</button>
     <button class="tab-btn" onclick="openWishlistModal()"><i class="fa-regular fa-heart"></i> Wish List (<span id="subnav-wishlist-count">0</span>)</button>
     <span class="subnav-promo"><i class="fa-solid fa-truck-fast"></i> FREE Shipping on $35+</span>
   </nav>
@@ -585,3 +586,4 @@
   <script src="app.js"></script>
 </body>
 </html>
+
