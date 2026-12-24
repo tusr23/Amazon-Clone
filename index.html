@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Amazon Clone - Simple & Easy</title>
+  <title>Amazon.com: Online Shopping for Electronics, Apparel, Home, Books &amp; More</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -11,8 +11,14 @@
 
   <!-- Top Navbar -->
   <header class="navbar">
-    <a href="#" class="logo-link" onclick="window.scrollTo({top:0, behavior:'smooth'}); return false;" aria-label="Amazon Clone Home">
-      <div class="logo">amazon<span>.clone</span></div>
+    <a href="#" class="logo-link" onclick="resetStoreHome(); return false;" aria-label="Amazon Home">
+      <div class="logo-svg-wrap">
+        <span class="logo-wordmark">amazon</span><span class="logo-tld">.clone</span>
+        <svg class="amazon-smile-svg" viewBox="0 0 110 22" aria-hidden="true">
+          <path d="M8 5 C 34 21, 72 21, 98 6" fill="none" stroke="#ff9900" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M90 3 L 101 5.5 L 95 15" fill="none" stroke="#ff9900" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
     </a>
 
     <!-- Delivery Location -->
@@ -24,29 +30,49 @@
       </div>
     </div>
 
-    <!-- Search Bar with Department Selector -->
-    <div class="search-box">
-      <div class="search-category-wrap">
-        <select id="search-category-select" onchange="handleCategorySelectChange(this.value)" aria-label="Select search category">
-          <option value="all">All Departments</option>
-          <option value="deals">Today's Deals</option>
-          <option value="electronics">Electronics</option>
-          <option value="fashion">Fashion</option>
-          <option value="gaming">Gaming</option>
-          <option value="home">Home & Kitchen</option>
-          <option value="books">Books</option>
-          <option value="beauty">Beauty</option>
-        </select>
-        <i class="fa-solid fa-caret-down select-caret"></i>
+    <!-- Search Bar with Department Selector & Autocomplete -->
+    <div class="search-box-wrap">
+      <div class="search-box">
+        <div class="search-category-wrap">
+          <select id="search-category-select" onchange="handleCategorySelectChange(this.value)" aria-label="Select search category">
+            <option value="all">All</option>
+            <option value="deals">Today's Deals</option>
+            <option value="electronics">Electronics</option>
+            <option value="fashion">Fashion</option>
+            <option value="gaming">Gaming</option>
+            <option value="home">Home &amp; Kitchen</option>
+            <option value="books">Books</option>
+            <option value="beauty">Beauty</option>
+          </select>
+          <i class="fa-solid fa-caret-down select-caret"></i>
+        </div>
+        <input
+          type="text"
+          id="search-input"
+          placeholder="Search Amazon"
+          autocomplete="off"
+          oninput="handleSearchInput(this.value)"
+          onfocus="handleSearchFocus()"
+          onkeydown="handleSearchKeydown(event)"
+        >
+        <button class="search-clear-btn" id="search-clear-btn" onclick="clearSearchInputOnly()" aria-label="Clear search" title="Clear search">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+        <button class="search-submit-btn" onclick="executeSearch()" aria-label="Search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+        </button>
       </div>
-      <input type="text" id="search-input" placeholder="Search Amazon Clone..." oninput="handleSearchInput(this.value)" onkeydown="if(event.key==='Enter') executeSearch()">
-      <button class="search-submit-btn" onclick="executeSearch()" aria-label="Search">
-        <i class="fa-solid fa-magnifying-glass"></i>
-      </button>
+      <div class="search-suggestions" id="search-suggestions" role="listbox" aria-label="Search suggestions"></div>
     </div>
 
-    <!-- Right: Account, Orders, Theme, Login & Cart -->
+    <!-- Right: Language, Theme, Account, Orders, Auth & Cart -->
     <div class="nav-right">
+      <div class="nav-lang" onclick="showToast('Language: English (EN) • Currency: USD ($)')" title="Language & Currency">
+        <span class="flag-icon" aria-hidden="true">🇺🇸</span>
+        <b>EN</b>
+        <i class="fa-solid fa-caret-down nav-caret"></i>
+      </div>
+
       <!-- Theme Toggle Switch -->
       <button class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleTheme()" aria-label="Toggle Dark/Light Mode" title="Toggle Dark/Light Mode">
         <span class="theme-toggle-track">
@@ -63,7 +89,7 @@
           <i class="fa-regular fa-circle-user nav-user-icon"></i>
           <div>
             <small id="user-greeting">Hello, Sign in</small>
-            <b id="user-account-label">Account & Lists</b>
+            <b id="user-account-label">Account &amp; Lists</b>
           </div>
           <i class="fa-solid fa-caret-down nav-caret"></i>
         </div>
@@ -71,7 +97,7 @@
         <!-- Account Dropdown Menu -->
         <div class="account-dropdown" id="account-dropdown">
           <div class="dropdown-header" id="dropdown-header">
-            <p>Welcome to Amazon Clone</p>
+            <p>Welcome to Amazon</p>
             <button class="dropdown-signin-btn" onclick="openLoginModal()">Sign in</button>
             <small>New customer? <a href="#" onclick="openLoginModal(); return false;">Start here.</a></small>
           </div>
@@ -79,8 +105,9 @@
           <div class="dropdown-menu-list">
             <h4>Your Account</h4>
             <a href="#" onclick="showOrdersModal(); return false;"><i class="fa-solid fa-box"></i> Your Orders</a>
-            <a href="#" onclick="showToast('Feature: Your Wish List'); return false;"><i class="fa-solid fa-heart"></i> Your Wish List</a>
-            <a href="#" onclick="showToast('Feature: Personalized Recommendations'); return false;"><i class="fa-solid fa-tags"></i> Recommendations</a>
+            <a href="#" onclick="openWishlistModal(); return false;"><i class="fa-solid fa-heart"></i> Your Wish List <span class="dropdown-count-pill" id="dropdown-wishlist-count">0</span></a>
+            <a href="#" onclick="filterCategory('deals', document.querySelector('.deals-tab')); closeAccountDropdown(); return false;"><i class="fa-solid fa-tags"></i> Today's Recommendations</a>
+            <a href="#" onclick="openLocationModal(); return false;"><i class="fa-solid fa-location-dot"></i> Delivery Addresses</a>
             <a href="#" onclick="toggleTheme(); return false;"><i class="fa-solid fa-circle-half-stroke"></i> <span id="dropdown-theme-text">Dark Theme</span></a>
             <a href="#" id="dropdown-signout-link" class="signout-link" onclick="logout(); return false;"><i class="fa-solid fa-arrow-right-from-bracket"></i> Sign Out</a>
           </div>
@@ -90,7 +117,7 @@
       <!-- Returns & Orders -->
       <div class="nav-orders" id="nav-orders" onclick="handleOrdersClick()" title="Check your orders">
         <small>Returns</small>
-        <b>& Orders</b>
+        <b>&amp; Orders</b>
       </div>
 
       <!-- Dedicated Login / Sign Out Button -->
@@ -101,48 +128,268 @@
 
       <!-- Cart Button -->
       <div class="cart-btn" onclick="toggleCart()" aria-label="View Cart">
-        <i class="fa-solid fa-cart-shopping"></i>
-        <span id="cart-count">0</span>
+        <div class="cart-icon-stack">
+          <span id="cart-count">0</span>
+          <i class="fa-solid fa-cart-shopping"></i>
+        </div>
         <b>Cart</b>
       </div>
     </div>
   </header>
 
   <!-- Sub Navigation -->
-  <nav class="subnav">
-    <button class="tab-btn active" onclick="filterCategory('all', this)"><i class="fa-solid fa-border-all"></i> All</button>
-    <button class="tab-btn deals-tab" onclick="filterCategory('deals', this)"><i class="fa-solid fa-fire"></i> Today's Deals</button>
-    <button class="tab-btn" onclick="filterCategory('electronics', this)"><i class="fa-solid fa-tv"></i> Electronics</button>
-    <button class="tab-btn" onclick="filterCategory('fashion', this)"><i class="fa-solid fa-shirt"></i> Fashion</button>
-    <button class="tab-btn" onclick="filterCategory('gaming', this)"><i class="fa-solid fa-gamepad"></i> Gaming</button>
-    <button class="tab-btn" onclick="filterCategory('home', this)"><i class="fa-solid fa-couch"></i> Home</button>
-    <button class="tab-btn" onclick="filterCategory('books', this)"><i class="fa-solid fa-book"></i> Books</button>
-    <button class="tab-btn" onclick="filterCategory('beauty', this)"><i class="fa-solid fa-wand-magic-sparkles"></i> Beauty</button>
-    <span class="subnav-promo"><i class="fa-solid fa-truck-fast"></i> Free Shipping on $35+</span>
+  <nav class="subnav" aria-label="Shop departments">
+    <button class="tab-btn all-menu-btn" onclick="openSideMenu()" aria-label="Open All Menu">
+      <i class="fa-solid fa-bars"></i> <b>All</b>
+    </button>
+    <button class="tab-btn active" onclick="filterCategory('all', this)">Featured</button>
+    <button class="tab-btn deals-tab" onclick="filterCategory('deals', this)"><i class="fa-solid fa-bolt"></i> Today's Deals</button>
+    <button class="tab-btn" onclick="filterCategory('electronics', this)">Electronics</button>
+    <button class="tab-btn" onclick="filterCategory('fashion', this)">Fashion</button>
+    <button class="tab-btn" onclick="filterCategory('gaming', this)">Gaming</button>
+    <button class="tab-btn" onclick="filterCategory('home', this)">Home &amp; Kitchen</button>
+    <button class="tab-btn" onclick="filterCategory('books', this)">Books</button>
+    <button class="tab-btn" onclick="filterCategory('beauty', this)">Beauty &amp; Personal Care</button>
+    <button class="tab-btn" onclick="openWishlistModal()"><i class="fa-regular fa-heart"></i> Wish List (<span id="subnav-wishlist-count">0</span>)</button>
+    <span class="subnav-promo"><i class="fa-solid fa-truck-fast"></i> FREE Shipping on $35+</span>
   </nav>
 
-  <!-- Hero Banner -->
-  <section class="banner">
-    <h2>Welcome to Amazon Clone</h2>
-    <p>Shop everyday essentials, top gadgets & bestsellers with fast delivery.</p>
+  <!-- Sliding Left "All" Hamburger Drawer -->
+  <div class="side-menu-overlay" id="side-menu-overlay" onclick="closeSideMenu(event)"></div>
+  <aside class="side-menu-drawer" id="side-menu-drawer" aria-label="All departments menu">
+    <div class="side-menu-header">
+      <i class="fa-solid fa-circle-user"></i>
+      <span id="side-menu-greeting">Hello, Sign in</span>
+      <button class="side-menu-close" onclick="closeSideMenu()" aria-label="Close menu">&times;</button>
+    </div>
+    <div class="side-menu-body">
+      <div class="side-menu-section">
+        <h4>Trending</h4>
+        <button onclick="selectFromSideMenu('all', 'bestsellers')">Best Sellers</button>
+        <button onclick="selectFromSideMenu('deals')">Today's Deals</button>
+        <button onclick="selectFromSideMenu('all', 'rating')">Top Rated Products</button>
+      </div>
+      <div class="side-menu-section">
+        <h4>Shop by Department</h4>
+        <button onclick="selectFromSideMenu('electronics')">Electronics &amp; Audio <i class="fa-solid fa-chevron-right"></i></button>
+        <button onclick="selectFromSideMenu('gaming')">Video Games &amp; Gear <i class="fa-solid fa-chevron-right"></i></button>
+        <button onclick="selectFromSideMenu('fashion')">Fashion &amp; Accessories <i class="fa-solid fa-chevron-right"></i></button>
+        <button onclick="selectFromSideMenu('home')">Home &amp; Kitchen <i class="fa-solid fa-chevron-right"></i></button>
+        <button onclick="selectFromSideMenu('books')">Books &amp; Reading <i class="fa-solid fa-chevron-right"></i></button>
+        <button onclick="selectFromSideMenu('beauty')">Beauty &amp; Personal Care <i class="fa-solid fa-chevron-right"></i></button>
+      </div>
+      <div class="side-menu-section">
+        <h4>Help &amp; Settings</h4>
+        <button onclick="closeSideMenu(); handleOrdersClick();">Your Orders</button>
+        <button onclick="closeSideMenu(); openWishlistModal();">Your Wish List</button>
+        <button onclick="closeSideMenu(); openLocationModal();">Deliver to Location</button>
+        <button onclick="toggleTheme();">Switch Light / Dark Mode</button>
+        <button id="side-menu-auth-btn" onclick="closeSideMenu(); handleAuthBtnClick();">Sign In</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Hero Carousel + Overlapping Bento Cards Wrapper -->
+  <section class="hero-stage" id="hero-stage">
+    <div class="hero-carousel" id="hero-carousel">
+      <div class="hero-slides" id="hero-slides">
+        <div class="hero-slide active" style="--slide-bg: linear-gradient(135deg, #1b2838 0%, #2a475e 55%, #0f1923 100%);" data-cat="electronics">
+          <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1400&q=80" alt="Audio & Electronics Deals">
+          <div class="hero-slide-content">
+            <span class="hero-pill"><i class="fa-solid fa-bolt"></i> Prime Big Deal Event</span>
+            <h2>Top-Rated Audio &amp; Smart Tech</h2>
+            <p>Save up to 30% on noise-canceling headphones, smartwatches &amp; wireless gear.</p>
+            <button class="hero-cta-btn" onclick="filterCategoryAndScroll('electronics')">Shop Electronics</button>
+          </div>
+        </div>
+        <div class="hero-slide" style="--slide-bg: linear-gradient(135deg, #2d1f3d 0%, #432b5e 55%, #171221 100%);" data-cat="gaming">
+          <img src="https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1400&q=80" alt="Gaming Setup Essentials">
+          <div class="hero-slide-content">
+            <span class="hero-pill"><i class="fa-solid fa-gamepad"></i> Level Up Your Setup</span>
+            <h2>Pro Gaming Gear &amp; RGB Accessories</h2>
+            <p>Mechanical keyboards, zero-drift controllers &amp; surround headsets ready to ship.</p>
+            <button class="hero-cta-btn" onclick="filterCategoryAndScroll('gaming')">Explore Gaming</button>
+          </div>
+        </div>
+        <div class="hero-slide" style="--slide-bg: linear-gradient(135deg, #2b2620 0%, #4e4132 55%, #181512 100%);" data-cat="home">
+          <img src="https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=1400&q=80" alt="Home & Kitchen Upgrade">
+          <div class="hero-slide-content">
+            <span class="hero-pill"><i class="fa-solid fa-house"></i> Home Refresh</span>
+            <h2>Kitchen Appliances &amp; Daily Essentials</h2>
+            <p>Espresso makers, digital air fryers, and insulated bottles with fast Prime delivery.</p>
+            <button class="hero-cta-btn" onclick="filterCategoryAndScroll('home')">Shop Home &amp; Kitchen</button>
+          </div>
+        </div>
+      </div>
+
+      <button class="hero-arrow prev" onclick="moveHeroSlide(-1)" aria-label="Previous slide">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <button class="hero-arrow next" onclick="moveHeroSlide(1)" aria-label="Next slide">
+        <i class="fa-solid fa-chevron-right"></i>
+      </button>
+      <div class="hero-dots" id="hero-dots">
+        <button class="hero-dot active" onclick="goToHeroSlide(0)" aria-label="Slide 1"></button>
+        <button class="hero-dot" onclick="goToHeroSlide(1)" aria-label="Slide 2"></button>
+        <button class="hero-dot" onclick="goToHeroSlide(2)" aria-label="Slide 3"></button>
+      </div>
+      <div class="hero-bottom-fade"></div>
+    </div>
+
+    <!-- Signature Overlapping Amazon Bento Cards -->
+    <div class="bento-grid" id="bento-grid">
+      <!-- Card 1: Gaming Quad -->
+      <div class="bento-card">
+        <h3>Gaming accessories</h3>
+        <div class="bento-quad">
+          <div class="bento-quad-item" onclick="openProductModal(5)">
+            <img src="https://images.unsplash.com/photo-1600080972464-8e5f35f63d08?w=300" alt="Controllers">
+            <span>Controllers</span>
+          </div>
+          <div class="bento-quad-item" onclick="openProductModal(6)">
+            <img src="https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=300" alt="Keyboards">
+            <span>Keyboards</span>
+          </div>
+          <div class="bento-quad-item" onclick="openProductModal(7)">
+            <img src="https://images.unsplash.com/photo-1599669454699-248893623440?w=300" alt="Headsets">
+            <span>Headsets</span>
+          </div>
+          <div class="bento-quad-item" onclick="openProductModal(1)">
+            <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=300" alt="Audio">
+            <span>Studio Audio</span>
+          </div>
+        </div>
+        <a href="#" class="bento-link" onclick="filterCategoryAndScroll('gaming'); return false;">See more in Gaming</a>
+      </div>
+
+      <!-- Card 2: Shop Deals in Fashion -->
+      <div class="bento-card">
+        <h3>Shop deals in Fashion</h3>
+        <div class="bento-quad">
+          <div class="bento-quad-item" onclick="openProductModal(8)">
+            <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=300" alt="Running Shoes">
+            <span>Sneakers</span>
+          </div>
+          <div class="bento-quad-item" onclick="openProductModal(9)">
+            <img src="https://images.unsplash.com/photo-1524805444758-089113d48a6d?w=300" alt="Watches">
+            <span>Watches</span>
+          </div>
+          <div class="bento-quad-item" onclick="openProductModal(10)">
+            <img src="https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=300" alt="Sunglasses">
+            <span>Eyewear</span>
+          </div>
+          <div class="bento-quad-item" onclick="openProductModal(11)">
+            <img src="https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=300" alt="Backpacks">
+            <span>Backpacks</span>
+          </div>
+        </div>
+        <a href="#" class="bento-link" onclick="filterCategoryAndScroll('fashion'); return false;">See all deals</a>
+      </div>
+
+      <!-- Card 3: Home & Kitchen -->
+      <div class="bento-card">
+        <h3>Upgrade your Home &amp; Kitchen</h3>
+        <div class="bento-single-img" onclick="filterCategoryAndScroll('home')">
+          <img src="https://images.unsplash.com/photo-1517668808822-9ebb02f2a0e6?w=500" alt="Home & Kitchen">
+        </div>
+        <a href="#" class="bento-link" onclick="filterCategoryAndScroll('home'); return false;">Shop kitchen appliances</a>
+      </div>
+
+      <!-- Card 4: Sign in & Deal Spotlight -->
+      <div class="bento-card bento-auth-column">
+        <div class="bento-signin-box" id="bento-signin-box">
+          <h3>Sign in for the best experience</h3>
+          <button class="bento-signin-btn" onclick="openLoginModal()">Sign in securely</button>
+        </div>
+        <div class="bento-spotlight-box" onclick="openProductModal(13)">
+          <span class="bento-deal-pill">Deal of the Day • 30% off</span>
+          <img src="https://images.unsplash.com/photo-1584269600464-37b1b58a9fe7?w=400" alt="Digital Touchscreen Air Fryer">
+          <div class="bento-spotlight-meta">
+            <strong>Ninja 4-Quart Air Fryer</strong>
+            <span>$69.99 <del>$99.99</del></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Today's Deals Horizontal Strip -->
+  <section class="deals-strip-section" id="deals-strip-section">
+    <div class="deals-strip-card">
+      <div class="deals-strip-header">
+        <h3>Today's Deals</h3>
+        <a href="#" onclick="filterCategoryAndScroll('deals'); return false;">See all deals</a>
+      </div>
+      <div class="deals-strip-wrap">
+        <button class="strip-nav-btn left" onclick="scrollDealsStrip(-1)" aria-label="Scroll deals left">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <div class="deals-strip-track" id="deals-strip-track"></div>
+        <button class="strip-nav-btn right" onclick="scrollDealsStrip(1)" aria-label="Scroll deals right">
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+      </div>
+    </div>
   </section>
 
   <!-- Main Store -->
-  <main class="store-container">
-    <h3 id="category-title">Featured Products</h3>
+  <main class="store-container" id="store-container">
+    <div class="results-toolbar">
+      <div class="results-left">
+        <h3 id="category-title">Featured Products</h3>
+        <span class="results-count" id="results-count">1–18 of 18 results</span>
+      </div>
+      <div class="results-right">
+        <button class="reset-filter-chip" id="reset-filter-chip" onclick="clearSearch()" style="display:none;">
+          <i class="fa-solid fa-xmark"></i> Clear filter
+        </button>
+        <label for="sort-select" class="sort-label">Sort by:</label>
+        <select id="sort-select" class="sort-select" onchange="handleSortChange(this.value)">
+          <option value="featured">Featured</option>
+          <option value="bestsellers">Best Sellers</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+          <option value="rating">Avg. Customer Review</option>
+        </select>
+      </div>
+    </div>
     <div class="products-grid" id="products-grid"></div>
   </main>
 
   <!-- Sliding Cart Drawer -->
   <div class="cart-overlay" id="cart-overlay" onclick="toggleCart()"></div>
-  <aside class="cart-drawer" id="cart-drawer">
+  <aside class="cart-drawer" id="cart-drawer" aria-label="Shopping Cart">
     <div class="cart-header">
-      <h3>Shopping Cart</h3>
-      <button class="close-btn" onclick="toggleCart()">&times;</button>
+      <div>
+        <h3>Shopping Cart</h3>
+        <small id="cart-header-sub">0 items</small>
+      </div>
+      <button class="close-btn" onclick="toggleCart()" aria-label="Close cart">&times;</button>
+    </div>
+    <div class="cart-shipping-banner" id="cart-shipping-banner">
+      <i class="fa-solid fa-truck-fast"></i>
+      <span id="cart-shipping-text">Add <b>$35.00</b> of eligible items to qualify for FREE Shipping.</span>
+      <div class="shipping-progress-track">
+        <div class="shipping-progress-fill" id="shipping-progress-fill"></div>
+      </div>
     </div>
     <div class="cart-body" id="cart-items"></div>
     <div class="cart-footer">
-      <div class="total-row">Total: <span id="cart-total">$0.00</span></div>
+      <div class="cart-summary-lines">
+        <div class="summary-line">
+          <span>Subtotal (<span id="cart-subtotal-count">0</span> items):</span>
+          <b id="cart-subtotal">$0.00</b>
+        </div>
+        <div class="summary-line muted">
+          <span>Estimated shipping:</span>
+          <span id="cart-shipping-fee">$0.00</span>
+        </div>
+        <div class="summary-line muted">
+          <span>Estimated tax (8%):</span>
+          <span id="cart-tax">$0.00</span>
+        </div>
+      </div>
+      <div class="total-row">Order Total: <span id="cart-total">$0.00</span></div>
       <button class="checkout-btn" onclick="checkout()">Proceed to Checkout</button>
       <button class="clear-btn" onclick="clearCart()">Empty Cart</button>
     </div>
@@ -161,7 +408,9 @@
   <div class="auth-overlay" id="auth-overlay" onclick="closeLoginModal(event)">
     <div class="auth-modal" onclick="event.stopPropagation()">
       <button class="auth-close-btn" onclick="closeLoginModal()">&times;</button>
-      <div class="auth-modal-logo">amazon<span>.clone</span></div>
+      <div class="auth-modal-logo">
+        <span>amazon</span><span class="logo-tld">.clone</span>
+      </div>
       <div class="auth-box">
         <h2>Sign in</h2>
         <form id="auth-form" onsubmit="handleLoginSubmit(event)">
@@ -192,55 +441,38 @@
   <div class="orders-overlay" id="orders-overlay" onclick="closeOrdersModal(event)">
     <div class="orders-modal" onclick="event.stopPropagation()">
       <div class="orders-modal-header">
-        <h3><i class="fa-solid fa-box"></i> Your Orders & Returns</h3>
+        <h3><i class="fa-solid fa-box"></i> Your Orders &amp; Returns</h3>
         <button class="orders-close-btn" onclick="closeOrdersModal()">&times;</button>
       </div>
       <div class="orders-modal-body">
         <div class="orders-meta-info" id="orders-user-info">
           <span>Signed in as <b>John Doe</b></span>
-          <span class="orders-count">Showing 2 recent orders</span>
+          <span class="orders-count" id="orders-count-label">Showing 2 recent orders</span>
         </div>
-        <div class="orders-list">
-          <div class="order-card">
-            <div class="order-card-header">
-              <div><small>ORDER PLACED</small><div>Yesterday</div></div>
-              <div><small>TOTAL</small><div>$49.99</div></div>
-              <div class="order-id"><small>ORDER # 114-8932471</small></div>
-            </div>
-            <div class="order-card-body">
-              <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=200" alt="Headphones">
-              <div class="order-details">
-                <span class="status-badge delivered"><i class="fa-solid fa-circle-check"></i> Delivered yesterday</span>
-                <h5>Wireless Noise-Canceling Headphones</h5>
-                <p>Package was handed directly to resident.</p>
-              </div>
-              <div class="order-actions">
-                <button class="order-action-btn primary" onclick="showToast('Tracking: Package delivered to front door.')"><i class="fa-solid fa-truck"></i> Track package</button>
-                <button class="order-action-btn" onclick="addToCart(1); showToast('Added to cart!'); closeOrdersModal();"><i class="fa-solid fa-rotate-right"></i> Buy it again</button>
-              </div>
-            </div>
-          </div>
-          <div class="order-card">
-            <div class="order-card-header">
-              <div><small>ORDER PLACED</small><div>3 days ago</div></div>
-              <div><small>TOTAL</small><div>$79.99</div></div>
-              <div class="order-id"><small>ORDER # 114-5542893</small></div>
-            </div>
-            <div class="order-card-body">
-              <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=200" alt="Fitness Watch">
-              <div class="order-details">
-                <span class="status-badge in-transit"><i class="fa-solid fa-truck-fast"></i> Arriving Tomorrow by 9 PM</span>
-                <h5>Smart Fitness Watch with Heart Rate</h5>
-                <p>Carrier: Amazon Logistics (Tracking: TBA39812401)</p>
-              </div>
-              <div class="order-actions">
-                <button class="order-action-btn primary" onclick="showToast('Tracking: Out for delivery tomorrow by 9 PM.')"><i class="fa-solid fa-truck"></i> Track package</button>
-                <button class="order-action-btn" onclick="showToast('Return window open through next month.')"><i class="fa-solid fa-arrow-rotate-left"></i> Return item</button>
-              </div>
-            </div>
-          </div>
-        </div>
+        <div class="orders-list" id="orders-list"></div>
       </div>
+    </div>
+  </div>
+
+  <!-- Wish List Modal -->
+  <div class="orders-overlay" id="wishlist-overlay" onclick="closeWishlistModal(event)">
+    <div class="orders-modal" onclick="event.stopPropagation()">
+      <div class="orders-modal-header">
+        <h3><i class="fa-solid fa-heart" style="color:#ff9900;"></i> Your Wish List</h3>
+        <button class="orders-close-btn" onclick="closeWishlistModal()">&times;</button>
+      </div>
+      <div class="orders-modal-body" id="wishlist-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Realistic Checkout Modal -->
+  <div class="orders-overlay" id="checkout-overlay" onclick="closeCheckoutModal(event)">
+    <div class="orders-modal checkout-modal" onclick="event.stopPropagation()">
+      <div class="orders-modal-header">
+        <h3><i class="fa-solid fa-lock" style="color:#ff9900;"></i> Secure Checkout</h3>
+        <button class="orders-close-btn" onclick="closeCheckoutModal()">&times;</button>
+      </div>
+      <div class="orders-modal-body" id="checkout-modal-body"></div>
     </div>
   </div>
 
@@ -252,7 +484,7 @@
         <button class="location-close-btn" onclick="closeLocationModal()">&times;</button>
       </div>
       <div class="location-body">
-        <p class="location-desc">Select a delivery destination to see real-time product availability and shipping fees.</p>
+        <p class="location-desc">Delivery options and delivery speeds may vary for different locations.</p>
         <div class="location-section">
           <label for="country-selector">Select a country/region:</label>
           <select id="country-selector" class="location-select" onchange="setDeliveryCountry(this.value)">
@@ -292,20 +524,62 @@
   <!-- Footer -->
   <footer>
     <div class="back-to-top" onclick="window.scrollTo({top:0, behavior:'smooth'})">Back to top</div>
+    <div class="footer-columns">
+      <div class="footer-col">
+        <h4>Get to Know Us</h4>
+        <a href="#" onclick="showToast('Amazon Clone Demo Store'); return false;">About Amazon</a>
+        <a href="#" onclick="showToast('Careers at Amazon Clone'); return false;">Careers</a>
+        <a href="#" onclick="showToast('Press Releases'); return false;">Press Releases</a>
+        <a href="#" onclick="showToast('Amazon Science'); return false;">Amazon Science</a>
+      </div>
+      <div class="footer-col">
+        <h4>Make Money with Us</h4>
+        <a href="#" onclick="showToast('Sell products on Amazon'); return false;">Sell products on Amazon</a>
+        <a href="#" onclick="showToast('Become an Affiliate'); return false;">Become an Affiliate</a>
+        <a href="#" onclick="showToast('Advertise Your Products'); return false;">Advertise Your Products</a>
+        <a href="#" onclick="showToast('Self-Publish with Us'); return false;">Self-Publish with Us</a>
+      </div>
+      <div class="footer-col">
+        <h4>Amazon Payment Products</h4>
+        <a href="#" onclick="showToast('Amazon Visa Card'); return false;">Amazon Visa</a>
+        <a href="#" onclick="showToast('Amazon Store Card'); return false;">Amazon Store Card</a>
+        <a href="#" onclick="showToast('Shop with Points'); return false;">Shop with Points</a>
+        <a href="#" onclick="showToast('Reload Your Balance'); return false;">Reload Your Balance</a>
+      </div>
+      <div class="footer-col">
+        <h4>Let Us Help You</h4>
+        <a href="#" onclick="handleAccountClick(); return false;">Your Account</a>
+        <a href="#" onclick="handleOrdersClick(); return false;">Your Orders</a>
+        <a href="#" onclick="openLocationModal(); return false;">Shipping Rates &amp; Policies</a>
+        <a href="#" onclick="openWishlistModal(); return false;">Your Wish List</a>
+      </div>
+    </div>
     <div class="footer-settings-bar">
-      <div class="footer-logo">amazon<span>.clone</span></div>
+      <div class="footer-logo">
+        <span>amazon</span><span class="logo-tld">.clone</span>
+      </div>
       <button class="footer-theme-btn" id="footer-theme-btn" onclick="toggleTheme()" title="Switch Appearance Theme">
         <i class="fa-solid fa-moon" id="footer-theme-icon"></i>
         <span id="footer-theme-text">Dark Theme</span>
       </button>
-      <div class="footer-pill-badge">
+      <div class="footer-pill-badge" onclick="showToast('Language: English')">
         <i class="fa-solid fa-globe"></i> English
       </div>
-      <div class="footer-pill-badge">
-        <i class="fa-solid fa-dollar-sign"></i> USD
+      <div class="footer-pill-badge" onclick="showToast('Currency: USD - U.S. Dollar')">
+        <i class="fa-solid fa-dollar-sign"></i> USD - U.S. Dollar
+      </div>
+      <div class="footer-pill-badge" onclick="openLocationModal()">
+        <span>🇺🇸</span> United States
       </div>
     </div>
-    <p class="copyright">© 2026 Amazon Clone - Simple Beginner E-Commerce Project</p>
+    <div class="footer-legal-bar">
+      <div class="footer-legal-links">
+        <a href="#" onclick="return false;">Conditions of Use</a>
+        <a href="#" onclick="return false;">Privacy Notice</a>
+        <a href="#" onclick="return false;">Your Ads Privacy Choices</a>
+      </div>
+      <p class="copyright">© 1996–2026, Amazon.clone, Inc. or its affiliates — Realistic E-Commerce Demo</p>
+    </div>
   </footer>
 
   <script src="app.js"></script>
